@@ -1,17 +1,32 @@
+using EcommerceCore.Basket;
+using EcommerceCore.Basket.Data;
 using EcommerceCore.Catalog;
 using EcommerceCore.Catalog.Data;
 using EcommerceCore.Shared.Behaviors;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+{
+    var configuration = ConfigurationOptions.Parse(builder.Configuration.GetConnectionString("Redis")!, true);
+    return ConnectionMultiplexer.Connect(configuration);
+});
+
+// Register Basket Repository
+builder.Services.AddScoped<IBasketRepository, RedisBasketRepository>();
 
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
+
     // Register assemblies for modules here as we add them
     cfg.RegisterServicesFromAssembly(typeof(ICatalogModule).Assembly);
+    cfg.RegisterServicesFromAssembly(typeof(IBasketModule).Assembly);
+
 
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
