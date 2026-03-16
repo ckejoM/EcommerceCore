@@ -18,6 +18,7 @@
     <ProjectReference Include="..\EcommerceCore.Shared\EcommerceCore.Shared.csproj" />
     <ProjectReference Include="..\Modules\Basket\EcommerceCore.Basket\EcommerceCore.Basket.csproj" />
     <ProjectReference Include="..\Modules\Catalog\EcommerceCore.Catalog.csproj" />
+    <ProjectReference Include="..\Modules\Order\EcommerceCore.Order\EcommerceCore.Order.csproj" />
   </ItemGroup>
 
 </Project>

@@ -2,6 +2,8 @@ using EcommerceCore.Basket;
 using EcommerceCore.Basket.Data;
 using EcommerceCore.Catalog;
 using EcommerceCore.Catalog.Data;
+using EcommerceCore.Order;
+using EcommerceCore.Order.Data;
 using EcommerceCore.Shared.Behaviors;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +28,7 @@ builder.Services.AddMediatR(cfg =>
     // Register assemblies for modules here as we add them
     cfg.RegisterServicesFromAssembly(typeof(ICatalogModule).Assembly);
     cfg.RegisterServicesFromAssembly(typeof(IBasketModule).Assembly);
-
+    cfg.RegisterServicesFromAssembly(typeof(IOrderModule).Assembly);
 
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
@@ -35,6 +37,10 @@ builder.Services.AddValidatorsFromAssembly(typeof(ICatalogModule).Assembly);
 
 // Register Catalog Database Context
 builder.Services.AddDbContext<CatalogDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("EcommerceCoreDb")));
+
+// Register Order Database Context
+builder.Services.AddDbContext<OrderDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("EcommerceCoreDb")));
 
 // Add basic controller support and native .NET 9 OpenAPI
