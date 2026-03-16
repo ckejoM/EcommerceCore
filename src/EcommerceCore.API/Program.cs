@@ -6,20 +6,14 @@ using EcommerceCore.Order;
 using EcommerceCore.Order.Data;
 using EcommerceCore.Shared.Behaviors;
 using FluentValidation;
-using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
-using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
+var configuration = builder.Configuration;
 
-builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
-{
-    var configuration = ConfigurationOptions.Parse(builder.Configuration.GetConnectionString("Redis")!, true);
-    return ConnectionMultiplexer.Connect(configuration);
-});
-
-// Register Basket Repository
-builder.Services.AddScoped<IBasketRepository, RedisBasketRepository>();
+builder.Services.AddBasketModule(configuration)
+    .AddCatalogModule(configuration)
+    .AddOrderModule(configuration);
 
 builder.Services.AddMediatR(cfg =>
 {
@@ -34,14 +28,6 @@ builder.Services.AddMediatR(cfg =>
 });
 
 builder.Services.AddValidatorsFromAssembly(typeof(ICatalogModule).Assembly);
-
-// Register Catalog Database Context
-builder.Services.AddDbContext<CatalogDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("EcommerceCoreDb")));
-
-// Register Order Database Context
-builder.Services.AddDbContext<OrderDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("EcommerceCoreDb")));
 
 // Add basic controller support and native .NET 9 OpenAPI
 builder.Services.AddControllers();
