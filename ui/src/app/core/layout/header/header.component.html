@@ -14,10 +14,12 @@
            class="text-slate-300 hover:bg-slate-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
            Catalog
         </a>
-        <a routerLink="/basket" 
-           routerLinkActive="bg-slate-800 text-white" 
-           class="text-slate-300 hover:bg-slate-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+        <a routerLink="/basket" routerLinkActive="bg-slate-800 text-white" class="text-slate-300 hover:bg-slate-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2">
            Basket
+           <span *ngIf="(basketService.cartCount$ | async) as count" 
+                 class="bg-indigo-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+             {{ count }}
+           </span>
         </a>
         <a routerLink="/orders" 
            routerLinkActive="bg-slate-800 text-white" 
