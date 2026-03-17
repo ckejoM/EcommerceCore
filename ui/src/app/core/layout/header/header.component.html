@@ -1,0 +1,31 @@
+<header class="bg-slate-900 text-white shadow-md">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      
+      <div class="flex-shrink-0 flex items-center gap-2">
+        <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        <h1 class="font-bold text-xl tracking-tight">Ecommerce Core</h1>
+      </div>
+
+      <nav class="flex space-x-4">
+        <a routerLink="/catalog" 
+           routerLinkActive="bg-slate-800 text-white" 
+           [routerLinkActiveOptions]="{exact: true}"
+           class="text-slate-300 hover:bg-slate-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+           Catalog
+        </a>
+        <a routerLink="/basket" 
+           routerLinkActive="bg-slate-800 text-white" 
+           class="text-slate-300 hover:bg-slate-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+           Basket
+        </a>
+        <a routerLink="/orders" 
+           routerLinkActive="bg-slate-800 text-white" 
+           class="text-slate-300 hover:bg-slate-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+           Orders
+        </a>
+      </nav>
+
+    </div>
+  </div>
+</header>
