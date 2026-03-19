@@ -1,24 +1,28 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { BasketService } from '../basket/basket.service';
-import { NgFor } from '@angular/common';
+import { AsyncPipe, NgFor, NgIf } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [NgFor],
+  imports: [NgFor, NgIf, AsyncPipe],
   templateUrl: './catalog.component.html',
   styleUrl: './catalog.component.scss'
 })
-export class CatalogComponent {
-private basketService = inject(BasketService);
+export class CatalogComponent implements OnInit {
 
-  // Mocked data (normally fetched from our .NET Catalog API)
-  products = [
-    { id: '1', name: 'Mechanical Keyboard', description: 'Tactile switches, RGB.', price: 120.00 },
-    { id: '2', name: 'Wireless Mouse', description: 'Ultra-lightweight gaming mouse.', price: 80.00 },
-    { id: '3', name: 'Desk Mat', description: 'Premium leather desk mat.', price: 35.00 }
-  ];
+  private basketService = inject(BasketService);
+  private http = inject(HttpClient);
 
+  private apiUrl = 'https://localhost:7073/api/catalog'; 
+
+  products$!: Observable<any[]>;
+
+  ngOnInit(): void {
+    this.products$ = this.http.get<any[]>(this.apiUrl);
+  }
   addToCart(product: any) {
     this.basketService.addToCart({
       productId: product.id,

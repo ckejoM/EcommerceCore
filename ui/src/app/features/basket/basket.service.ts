@@ -17,7 +17,9 @@ export class BasketService {
   
   // The reactive state of our cart
   private cartItems = new BehaviorSubject<CartItem[]>([]);
-  
+  private buyerId = 'user-jovan-123';
+  private apiBaseUrl = 'https://localhost:7073/api'; 
+
   // Observables for components to subscribe to
   cartItems$ = this.cartItems.asObservable();
   cartTotal$ = this.cartItems$.pipe(
@@ -38,7 +40,22 @@ export class BasketService {
       this.cartItems.next([...currentItems, item]);
     }
 
-    // In a fully wired flow, we would sync this to our .NET Redis endpoint here:
-    // this.http.post('https://localhost:<PORT>/api/basket', { buyerId: 'user123', items: this.cartItems.value }).subscribe();
+    // Sync to .NET Redis endpoint
+    this.http.post(`${this.apiBaseUrl}/basket`, {
+      buyerId: this.buyerId,
+      items: this.cartItems.value
+    }).subscribe();
+  }
+  checkout() {
+    const command = {
+      buyerId: this.buyerId,
+      items: this.cartItems.value
+    };
+
+    return this.http.post(`${this.apiBaseUrl}/orders/checkout`, command);
+  }
+
+  clearLocalCart() {
+    this.cartItems.next([]);
   }
 }

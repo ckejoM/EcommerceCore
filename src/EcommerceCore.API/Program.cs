@@ -1,9 +1,6 @@
 using EcommerceCore.Basket;
-using EcommerceCore.Basket.Data;
 using EcommerceCore.Catalog;
-using EcommerceCore.Catalog.Data;
 using EcommerceCore.Order;
-using EcommerceCore.Order.Data;
 using EcommerceCore.Shared.Behaviors;
 using FluentValidation;
 using Scalar.AspNetCore;
@@ -29,6 +26,16 @@ builder.Services.AddMediatR(cfg =>
 
 builder.Services.AddValidatorsFromAssembly(typeof(ICatalogModule).Assembly);
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngularClient", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 // Add basic controller support and native .NET 9 OpenAPI
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -45,6 +52,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("AllowAngularClient");
 app.UseAuthorization();
 app.MapControllers();
 

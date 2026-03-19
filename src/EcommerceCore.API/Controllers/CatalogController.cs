@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using EcommerceCore.Catalog.Features;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EcommerceCore.API.Controllers;
@@ -17,5 +18,13 @@ public class CatalogController : ControllerBase
     {
         var productId = await _mediator.Send(command);
         return Created($"/api/catalog/{productId}", new { id = productId });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetProducts()
+    {
+        var products = await _mediator.Send(new GetProductsQuery());
+
+        return Ok(products);
     }
 }
