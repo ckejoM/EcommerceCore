@@ -1,46 +1,45 @@
-> Created by Jovan Madzic | Software Engineer, https://www.linkedin.com/in/jovan-madzic-12093b202/
+# EcommerceCore
 
-# Distributed E-Commerce Core
+A modular-monolith e-commerce backend with an Angular front end. I built it to explore how far you can push module boundaries inside a single deployable before you need microservices.
 
-A production-grade Modular Monolith demonstrating advanced .NET backend architecture and a reactive Angular micro-frontend shell. This project prioritizes strict boundary enforcement, Domain-Driven Design (DDD), and event-driven decoupling over feature bloat.
+## What it is
+One ASP.NET Core application split into three modules (bounded contexts):
+- **Catalog:** product inventory in SQL Server.
+- **Basket:** short-lived cart state in Redis.
+- **Orders:** the checkout and order domain.
 
-## 🏗️ Architecture Overview
+## Rules I set for myself
+1. **Separate schemas.** Each module has its own `DbContext`. Catalog can't query the Orders tables.
+2. **CQRS with MediatR.** Reads and writes go through separate MediatR requests.
+3. **Validation in the pipeline.** FluentValidation runs as a MediatR pipeline behavior before any handler logic.
+4. **Lazy-loaded front-end features.** The Angular shell lazy-loads `/catalog`, `/basket` and `/orders`, mirroring the backend modules.
 
-Unlike traditional N-Tier applications, this system is divided into vertical feature slices (Bounded Contexts):
+## How modules talk
+Modules never call each other's services directly. They communicate through in-process integration events (MediatR notifications) defined in a shared kernel.
 
-* **Catalog Module:** Durable SQL-backed product inventory.
-* **Basket Module:** High-performance, highly concurrent Redis cache for temporary cart state.
-* **Orders Module:** Transactional checkout domain.
+Checkout flow:
+1. The UI submits checkout.
+2. Orders handles `CheckoutCommand` and saves the order in its own schema.
+3. Orders publishes `OrderCreatedIntegrationEvent`.
+4. A Basket handler picks it up and clears the cart in Redis, without knowing anything about the Orders internals.
 
-### 🛡️ Engineering Standards Enforced:
-1. **Strict Schema Isolation:** Modules do not share a `DbContext`. The Catalog module cannot query the Orders tables, preventing database-level coupling.
-2. **CQRS:** Read and write operations are strictly separated using MediatR pipelines.
-3. **Automated Validation:** `FluentValidation` runs automatically as a MediatR pipeline behavior before any domain logic is executed.
-4. **Micro-Frontend Routing:** The Angular shell lazy-loads feature modules (`/catalog`, `/basket`, `/orders`) to maintain boundary isolation on the client.
+## Stack
+.NET 9 · ASP.NET Core Web API · EF Core · SQL Server · StackExchange.Redis · MediatR · FluentValidation · Angular 18 (standalone) · RxJS · Tailwind CSS
 
-## 🔄 Cross-Module Communication
+## Run it locally
+You need the .NET 9 SDK, Node.js with the Angular CLI, SQL Server, and Redis (Docker is easiest: `docker run -d -p 6379:6379 redis`).
+1. Point the connection strings in `src/EcommerceCore.API/appsettings.Development.json` at your SQL Server and Redis.
+2. Apply migrations and run the API: `cd src/EcommerceCore.API && dotnet ef database update && dotnet run` (each module's `DbContext` may need its own `--context` migration step).
+3. Run the UI: `cd ui && npm install && ng serve`, then open `http://localhost:4200`.
 
-To maintain decoupling, modules **never** invoke each other's services directly. All communication is event-driven via the Shared Kernel.
-
-**The Checkout Flow:**
-1. User submits checkout from the UI.
-2. `Orders` module handles the `CheckoutCommand` and persists the aggregate to its isolated schema.
-3. `Orders` module publishes an `OrderCreatedIntegrationEvent` to the MediatR bus.
-4. `Basket` module has an isolated `INotificationHandler` listening for this exact event.
-5. `Basket` module reacts by automatically clearing the user's cart in Redis, completely unaware of the Orders module's implementation details.
-
-## 🚀 Tech Stack
-* **Backend:** .NET 9, ASP.NET Core Web API, Entity Framework Core, SQL Server, StackExchange.Redis.
-* **Patterns:** MediatR (CQRS, Events), FluentValidation, Domain-Driven Design (Aggregates).
-* **Frontend:** Angular 19+ (Standalone Components), RxJS (Reactive State), Tailwind CSS.
+## Decisions and known gaps
+| Area | Decision | Gap / next step |
+| :--- | :--- | :--- |
+| Validation | `ValidationBehavior` in the MediatR pipeline | Needs global exception middleware that maps `ValidationException` to 400 |
+| Basket pricing | `UpdateBasketCommand` accepts unit prices from the client | **Security gap:** Orders should re-check prices against Catalog at checkout |
+| Front-end state | RxJS `BehaviorSubject` for the cart | Planned move to Angular Signals |
+| Auth | Development CORS policy, hardcoded `buyerId` | Add an identity provider (e.g. Keycloak or Duende) and JWT bearer tokens |
 
 ---
 
-## 📝 Tech Debt & Architectural Decisions Log
-
-| Phase | Context | Decision | Consequence/Future Action |
-| :--- | :--- | :--- | :--- |
-| **Backend Init** | Global exception handling vs MediatR pipeline validation. | Opted for `ValidationBehavior` in MediatR. | Prevents invalid state from reaching the domain, but requires a global exception middleware to map `ValidationException` to a 400 Bad Request. |
-| **Basket** | Trusting client pricing in Basket state. | Currently, `UpdateBasketCommand` accepts unit prices from the frontend. | **Security Debt:** In production, the `Orders` module must re-query the `Catalog` to verify legitimate pricing during checkout to prevent payload tampering. |
-| **Frontend State** | Angular State Management: RxJS vs Signals. | Used RxJS `BehaviorSubject` for cart state to handle reactive async updates. | Signals are the modern Angular standard for synchronous UI state. Future refactor planned to migrate `cartItems$` to `signal()` to reduce `AsyncPipe` boilerplate. |
-| **Integration** | API Security & CORS. | Added a development CORS policy to allow `localhost:4200`. | **Security Debt:** Needs an Identity Provider (like Keycloak or Duende) to pass JWT bearer tokens instead of relying on hardcoded `buyerId` strings. |
+Built by Jovan Madzic, Software Engineer in Belgrade · [LinkedIn](https://www.linkedin.com/in/jovan-madzic-12093b202/) · [GitHub](https://github.com/ckejoM)
